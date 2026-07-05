@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: microservices-project-service
+          uri: lb://MICROSERVICES-PROJECT
+          predicates:
+            - Path=/microservicesproject/**
+          filters:
+            - StripPrefix=1
+
+        - id: springweb-service
+          uri: lb://SPRINGWEB-SERVICE
+          predicates:
+            - Path=/springweb/**
+          filters:
+            - StripPrefix=1
+
+server:
+  port: 8080
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    fetch-registry: true
+    register-with-eureka: true
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,gateway,info
